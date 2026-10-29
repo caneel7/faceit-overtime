@@ -47,6 +47,8 @@ export const SignedInNoFaceit: Story = {
   },
 };
 
+export const WithoutOrgs: Story = { args: { orgsHref: null } };
+
 export const SignedOut: Story = {
   args: { state: 'signed_out', user: undefined },
   play: async ({ canvas }) => {

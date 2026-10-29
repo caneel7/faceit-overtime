@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
+import { Alert, AlertDescription, AlertTitle } from '../../primitives/alert';
 import { Button } from '../../primitives/button';
 import { Label } from '../../primitives/label';
 import { RadioGroup, RadioGroupItem } from '../../primitives/radio-group';
@@ -13,6 +14,7 @@ type CreateTeamFormProps = {
   connectFaceitHref: string;
   onSubmit: (values: CreateTeamFormValues) => void;
   pending?: boolean;
+  error?: 'faceit_required';
 };
 
 export function CreateTeamForm({
@@ -20,6 +22,7 @@ export function CreateTeamForm({
   connectFaceitHref,
   onSubmit,
   pending = false,
+  error,
 }: CreateTeamFormProps) {
   const {
     register,
@@ -34,6 +37,19 @@ export function CreateTeamForm({
 
   return (
     <form className="grid gap-5" noValidate onSubmit={handleSubmit((values) => onSubmit(values))}>
+      {error === 'faceit_required' ? (
+        <Alert variant="destructive">
+          <AlertTitle>FACEIT isn't connected</AlertTitle>
+          <AlertDescription>
+            <span>
+              <a href={connectFaceitHref} className="underline underline-offset-4">
+                Connect FACEIT
+              </a>{' '}
+              to join as a player, or join as the coach.
+            </span>
+          </AlertDescription>
+        </Alert>
+      ) : null}
       <FormField
         id="team-name"
         label="Team name"
