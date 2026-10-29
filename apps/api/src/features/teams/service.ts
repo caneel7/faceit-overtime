@@ -118,6 +118,15 @@ export async function loadMyTeams(db: DbClient, userId: string): Promise<TeamSum
   );
 }
 
+export async function loadMyTeam(
+  db: DbClient,
+  teamId: string,
+  userId: string,
+): Promise<TeamSummary> {
+  const team = await db.global.for(teams).getById(teamId);
+  return toTeamSummary(team, await membersOf(db, [teamId]), userId);
+}
+
 export async function createTeam(
   db: DbClient,
   userId: string,
