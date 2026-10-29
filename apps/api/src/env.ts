@@ -17,6 +17,7 @@ export type Bindings = {
   SIGNIN_LIMITER: RateLimiter;
   IP_LIMITER: RateLimiter;
   EMAIL_LIMITER: RateLimiter;
+  USER_LIMITER: RateLimiter;
   JWT_SIGNING_KEY: string;
   PII_ENCRYPTION_KEY: string;
   PII_HMAC_KEY: string;
