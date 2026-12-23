@@ -25,7 +25,7 @@ type UserMenuProps = {
   user?: UserMenuUser;
   signInHref: string;
   teamsHref?: string;
-  orgsHref?: string;
+  orgsHref?: string | null;
   settingsHref?: string;
   onSignOut: () => void;
 };
@@ -79,9 +79,11 @@ export function UserMenu({
         <DropdownMenuItem asChild>
           <a href={teamsHref}>My teams</a>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <a href={orgsHref}>My organizations</a>
-        </DropdownMenuItem>
+        {orgsHref ? (
+          <DropdownMenuItem asChild>
+            <a href={orgsHref}>My organizations</a>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem asChild>
           <a href={settingsHref}>Settings</a>
         </DropdownMenuItem>

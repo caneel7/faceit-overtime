@@ -1,9 +1,10 @@
 'use client';
 
-import { UserMenu } from '@overtime/ui';
-import Link from 'next/link';
+import { AppHeader, InvitesDrawer } from '@overtime/ui';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { useSignOut } from '../lib/auth-queries';
+import { useAcceptInvite, useDeclineInvite, useMyInvites } from '../lib/invite-queries';
 import { useSessionStore } from '../lib/session-store';
 
 export function SiteHeader() {
@@ -11,18 +12,24 @@ export function SiteHeader() {
   const status = useSessionStore((s) => s.status);
   const me = useSessionStore((s) => s.me);
   const signOut = useSignOut();
+  const invites = useMyInvites();
+  const accept = useAcceptInvite();
+  const decline = useDeclineInvite();
+  const [invitesOpen, setInvitesOpen] = useState(false);
 
   function handleSignOut() {
     signOut.mutate(undefined, { onSettled: () => router.replace('/') });
   }
 
+  let answeringId: string | undefined;
+  if (accept.isPending) answeringId = accept.variables;
+  else if (decline.isPending) answeringId = decline.variables;
+
   return (
-    <header className="flex items-center justify-between border-b px-4 py-3">
-      <Link href="/" className="text-lg font-semibold tracking-tight">
-        Over<span className="text-primary">time</span>
-      </Link>
-      <UserMenu
-        state={status === 'unknown' ? 'loading' : status}
+    <>
+      <AppHeader
+        nav={[]}
+        userState={status === 'unknown' ? 'loading' : status}
         user={
           me
             ? {
@@ -32,9 +39,25 @@ export function SiteHeader() {
               }
             : undefined
         }
+        inviteCount={invites.data?.invites.length ?? 0}
+        onInvitesClick={() => setInvitesOpen(true)}
+        orgsHref={null}
         signInHref="/signin"
         onSignOut={handleSignOut}
       />
-    </header>
+      {status === 'signed_in' ? (
+        <InvitesDrawer
+          open={invitesOpen}
+          onOpenChange={setInvitesOpen}
+          invites={invites.data?.invites ?? []}
+          now={new Date(invites.dataUpdatedAt).toISOString()}
+          faceitConnected={me?.player != null}
+          connectFaceitHref="/settings"
+          onAccept={(id) => accept.mutate(id)}
+          onDecline={(id) => decline.mutate(id)}
+          pendingId={answeringId}
+        />
+      ) : null}
+    </>
   );
 }

@@ -20,6 +20,7 @@ type AppHeaderProps = {
   user?: UserMenuUser;
   inviteCount?: number;
   onInvitesClick?: () => void;
+  orgsHref?: string | null;
   signInHref: string;
   onSignOut: () => void;
 };
@@ -31,28 +32,36 @@ export function AppHeader({
   user,
   inviteCount = 0,
   onInvitesClick,
+  orgsHref,
   signInHref,
   onSignOut,
 }: AppHeaderProps) {
   return (
     <header className="border-b">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Open navigation">
-              <MenuIcon className="size-5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            {nav.map((item) => (
-              <DropdownMenuItem key={item.href} asChild>
-                <a href={item.href} aria-current={item.active ? 'page' : undefined}>
-                  {item.label}
-                </a>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {nav.length > 0 ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="sm:hidden"
+                aria-label="Open navigation"
+              >
+                <MenuIcon className="size-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {nav.map((item) => (
+                <DropdownMenuItem key={item.href} asChild>
+                  <a href={item.href} aria-current={item.active ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
 
         <a href={homeHref} className="text-lg font-semibold tracking-tight">
           Over<span className="text-primary">time</span>
@@ -94,7 +103,13 @@ export function AppHeader({
               ) : null}
             </Button>
           ) : null}
-          <UserMenu state={userState} user={user} signInHref={signInHref} onSignOut={onSignOut} />
+          <UserMenu
+            state={userState}
+            user={user}
+            signInHref={signInHref}
+            orgsHref={orgsHref}
+            onSignOut={onSignOut}
+          />
         </div>
       </div>
     </header>

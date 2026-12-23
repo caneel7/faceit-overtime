@@ -24,4 +24,6 @@ export const Default: Story = {};
 export const NoFaceit: Story = { args: { faceitConnected: false } };
 
 export const Pending: Story = { args: { pending: true } };
+
+export const FaceitRequired: Story = { args: { error: 'faceit_required' } };
 export const Mobile: Story = { globals: mobileGlobals };

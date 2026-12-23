@@ -31,6 +31,8 @@ export const WithInvites: Story = { args: { inviteCount: 3 } };
 
 export const ManyInvites: Story = { args: { inviteCount: 14 } };
 
+export const NoNavNoOrgs: Story = { args: { nav: [], orgsHref: null } };
+
 export const Mobile: Story = {
   args: { inviteCount: 2 },
   globals: { viewport: { value: 'mobile360', isRotated: false } },

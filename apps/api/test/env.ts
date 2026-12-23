@@ -22,6 +22,7 @@ export function testEnv(
     SIGNIN_LIMITER: allowAll,
     IP_LIMITER: allowAll,
     EMAIL_LIMITER: allowAll,
+    USER_LIMITER: allowAll,
     RESEND_API_KEY: '',
     ZEPTOMAIL_TOKEN: '',
     FACEIT_CLIENT_SECRET: '',

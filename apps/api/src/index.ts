@@ -7,7 +7,9 @@ import { dbMiddleware } from './db';
 import type { AppEnv } from './env';
 import { auth } from './features/auth/routes';
 import { health } from './features/health/routes';
+import { invites, myInvites } from './features/invites/routes';
 import { me } from './features/me/routes';
+import { myTeams, teams } from './features/teams/routes';
 import { publicJwks } from './lib/jwt';
 import { authenticate } from './middleware/auth';
 import { handleQueueBatch } from './queues/consumers';
@@ -20,7 +22,11 @@ const api = new Hono<AppEnv>()
   .use(authenticate)
   .route('/health', health)
   .route('/auth', auth)
-  .route('/me', me);
+  .route('/me/teams', myTeams)
+  .route('/me/invites', myInvites)
+  .route('/me', me)
+  .route('/teams', teams)
+  .route('/invites', invites);
 
 export const app = new Hono<AppEnv>()
   .get('/', (c) => c.redirect('/docs', 302))

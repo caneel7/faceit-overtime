@@ -1,9 +1,10 @@
 'use client';
 
-import { Skeleton } from '@overtime/ui';
+import { PageShell, Skeleton } from '@overtime/ui';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { useSessionStore } from '../../lib/session-store';
+import { SiteHeader } from '../site-header';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -16,12 +17,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   if (status !== 'signed_in') {
     return (
-      <main className="mx-auto grid w-full max-w-3xl gap-4 px-4 py-10" aria-busy="true">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-40 w-full" />
-      </main>
+      <PageShell header={<SiteHeader />} width="narrow">
+        <div className="grid gap-4" aria-busy="true">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+      </PageShell>
     );
   }
 
-  return <main className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-10">{children}</main>;
+  return children;
 }
