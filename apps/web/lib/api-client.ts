@@ -36,6 +36,8 @@ async function authFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
     if (token) headers.set('authorization', `Bearer ${token}`);
     return fetch(input, { ...init, headers });
   };
+  const { accessToken, expiresAt } = useSessionStore.getState();
+  if (accessToken && expiresAt !== null && expiresAt <= Date.now()) await refreshSession();
   const token = useSessionStore.getState().accessToken;
   const res = await send(token);
   if (res.status !== 401 || !token) return res;

@@ -109,13 +109,14 @@ export async function loadMyTeams(db: DbClient, userId: string): Promise<TeamSum
     .for(teams)
     .find({ where: { 'id IN': teamIds }, orderBy: { name: 'asc' } });
   const members = await membersOf(db, teamIds);
-  return teamRows.map((team) =>
-    toTeamSummary(
+  return teamRows.flatMap((team) => {
+    const summary = toTeamSummary(
       team,
       members.filter((row) => row.member.teamId === team.id),
       userId,
-    ),
-  );
+    );
+    return summary ? [summary] : [];
+  });
 }
 
 export async function loadMyTeam(
@@ -124,7 +125,9 @@ export async function loadMyTeam(
   userId: string,
 ): Promise<TeamSummary> {
   const team = await db.global.for(teams).getById(teamId);
-  return toTeamSummary(team, await membersOf(db, [teamId]), userId);
+  const summary = toTeamSummary(team, await membersOf(db, [teamId]), userId);
+  if (!summary) throw new NotFoundError();
+  return summary;
 }
 
 export async function createTeam(

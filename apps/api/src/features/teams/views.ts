@@ -79,9 +79,9 @@ export function toTeamSummary(
   team: Row<typeof teams>,
   members: MemberRow[],
   userId: string,
-): TeamSummary {
+): TeamSummary | null {
   const mine = members.find((row) => row.user.id === userId);
-  if (!mine) throw new Error(`User ${userId} is not on team ${team.id}`);
+  if (!mine) return null;
   return {
     id: team.id,
     name: team.name,

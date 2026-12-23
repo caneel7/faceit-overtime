@@ -4,6 +4,8 @@ import { api, request } from './api-client';
 import { useSessionStore } from './session-store';
 import { teamKeys } from './team-queries';
 
+const INVITES_REFRESH_MS = 60_000;
+
 export const inviteKeys = {
   mine: ['invites'] as const,
 };
@@ -14,6 +16,8 @@ export function useMyInvites() {
     queryKey: inviteKeys.mine,
     queryFn: () => request(api.api.me.invites.$get(), InvitesResponse),
     enabled: signedIn,
+    refetchInterval: INVITES_REFRESH_MS,
+    refetchOnWindowFocus: true,
   });
 }
 

@@ -30,7 +30,7 @@ export async function acceptTeamInvite(
   userId: string,
   inviteId: string,
 ): Promise<TeamSummary> {
-  const teamId = await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const invite = await tx.global.for(teamInvites).findOne({ where: { id: inviteId, userId } });
     if (!invite) throw new NotFoundError();
     await tx.global.for(teams).getById(invite.teamId, { lock: 'update' });
@@ -57,9 +57,8 @@ export async function acceptTeamInvite(
       .for(teamMembers)
       .insert({ teamId: invite.teamId, userId, role: invite.role })
       .catch(rethrowTeamConflict);
-    return invite.teamId;
+    return loadMyTeam(tx, invite.teamId, userId);
   });
-  return loadMyTeam(db, teamId, userId);
 }
 
 export async function declineTeamInvite(

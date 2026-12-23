@@ -1,6 +1,6 @@
 'use client';
 
-import type { ErrorCode, TeamDetail, TeamRole } from '@overtime/shared';
+import type { ErrorCode, InviteCandidate, TeamDetail, TeamRole } from '@overtime/shared';
 import {
   PageShell,
   Skeleton,
@@ -44,10 +44,14 @@ export default function TeamRoute() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [query, setQuery] = useState('');
   const candidates = useCandidates(id, query);
+  const [lastResults, setLastResults] = useState<InviteCandidate[] | null>(null);
   const invite = useInviteMember(id);
   const revoke = useRevokeInvite(id);
   const remove = useRemoveMember(id);
   const leave = useLeaveTeam(id);
+
+  const found = candidates.data?.candidates;
+  if (found && found !== lastResults) setLastResults(found);
 
   const loadError = errorCodeOf(team.error);
   if (loadError === 'NOT_FOUND' || loadError === 'VALIDATION_FAILED') notFound();
@@ -71,6 +75,7 @@ export default function TeamRoute() {
     setInviteOpen(open);
     if (!open) {
       setQuery('');
+      setLastResults(null);
       invite.reset();
     }
   }
@@ -95,9 +100,7 @@ export default function TeamRoute() {
       inviteDialogOpen={inviteOpen}
       onInviteDialogOpenChange={handleInviteOpenChange}
       onSearch={setQuery}
-      searchResults={
-        query.length >= MIN_SEARCH_LENGTH ? (candidates.data?.candidates ?? null) : null
-      }
+      searchResults={query.length >= MIN_SEARCH_LENGTH ? lastResults : null}
       searching={candidates.isFetching}
       onInvite={handleInvite}
       invitePending={invite.isPending}

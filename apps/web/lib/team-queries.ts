@@ -9,7 +9,7 @@ import {
   type CreateTeamRequest,
   type InviteMemberRequest,
 } from '@overtime/shared';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, request } from './api-client';
 import { useSessionStore } from './session-store';
 
@@ -48,7 +48,6 @@ export function useCandidates(id: string, q: string) {
         CandidatesResponse,
       ),
     enabled: q.length >= MIN_SEARCH_LENGTH,
-    placeholderData: keepPreviousData,
     retry: false,
   });
 }

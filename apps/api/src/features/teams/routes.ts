@@ -46,13 +46,20 @@ export const teams = new Hono<AppEnv>()
       security,
       responses: {
         201: jsonContent(TeamResponse, 'The new team'),
-        ...errorResponses('VALIDATION_FAILED', 'UNAUTHENTICATED', 'FACEIT_REQUIRED'),
+        ...errorResponses(
+          'VALIDATION_FAILED',
+          'UNAUTHENTICATED',
+          'FACEIT_REQUIRED',
+          'RATE_LIMITED',
+        ),
       },
     }),
     requireAuth,
     validator('json', CreateTeamRequest),
     async (c) => {
-      const team = await createTeam(c.var.db, currentAuth(c).userId, c.req.valid('json'));
+      const { userId } = currentAuth(c);
+      await limit(c, c.env.USER_LIMITER, `create-team:${userId}`);
+      const team = await createTeam(c.var.db, userId, c.req.valid('json'));
       return respond(c, TeamResponse, { team }, 201);
     },
   )
